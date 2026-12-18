@@ -1,0 +1,132 @@
+#include <iostream>
+using namespace std;
+
+class Time
+{
+    int hours;
+    int minutes;
+    int seconds;
+
+    int toSeconds()const
+    {
+        return hours * 3600 + minutes * 60 + seconds;
+    }
+public:
+    Time()
+    {
+        hours = 0;
+        minutes = 0;
+        seconds = 0;
+    }
+    Time(int hours, int minutes, int seconds)
+    {
+        int total = hours * 3600 + minutes * 60 + seconds;
+        if (total < 0) total = 0;
+        this->hours = total / 3600;
+        this->minutes = total / 60 % 60;
+        this->seconds = total % 60;
+    }
+    explicit Time(int seconds)
+    {
+        if (seconds < 0) seconds = 0;
+        this->hours = seconds / 3600;
+        this->minutes = seconds / 60 % 60;
+        this->seconds = seconds % 60;
+    }
+
+    void Print()const
+    {
+        if (hours < 10) cout << 0;
+        cout << hours << ":";
+        if (minutes < 10) cout << 0;
+        cout << minutes << ":";
+        if (seconds < 10) cout << 0;
+        cout << seconds << endl;
+    }
+
+    Time operator++(int)
+    {
+        Time temp = *this;
+        int total = toSeconds() + 1;
+        hours = total / 3600;
+        minutes = total / 60 % 60;
+        seconds = total % 60;
+        return temp;
+    }
+
+#pragma region Математичні оператори
+    Time operator +(const Time& other)const
+    {
+        return Time(this->toSeconds() + other.toSeconds());
+    }
+    Time operator -(const Time& other)const
+    {
+        int diff = this->toSeconds() - other.toSeconds();
+        if (diff < 0) diff = 0;
+        return Time(diff);
+    }
+    Time operator *(const Time& other)const
+    {
+        return Time(this->toSeconds() * other.toSeconds());
+    }
+    Time operator /(const Time& other)const
+    {
+        int b = other.toSeconds();
+        if (b == 0) return Time();
+        return Time(this->toSeconds() / b);
+    }
+#pragma endregion
+
+#pragma region Logic operators
+    bool operator >(const Time& other)const
+    {
+        return this->toSeconds() > other.toSeconds();
+    }
+    bool operator <(const Time& other)const
+    {
+        return this->toSeconds() < other.toSeconds();
+    }
+    bool operator >=(const Time& other)const
+    {
+        return this->toSeconds() >= other.toSeconds();
+    }
+    bool operator <=(const Time& other)const
+    {
+        return this->toSeconds() <= other.toSeconds();
+    }
+    bool operator ==(const Time& other)const
+    {
+        return this->toSeconds() == other.toSeconds();
+    }
+    bool operator !=(const Time& other)const
+    {
+        return !(*this == other);
+    }
+#pragma endregion
+};
+
+int main()
+{
+    Time t1;
+    t1.Print();
+
+    Time t2(11, 59, 59);
+    t2++;
+    t2.Print();
+
+    Time t3(5555);
+    t3.Print();
+
+    Time sum = t2 + t3;
+    Time diff = t3 - t2;
+    Time mul = t2 * t3;
+    Time div = t3 / t2;
+
+    sum.Print();
+    diff.Print();
+    mul.Print();
+    div.Print();
+
+    cout << (t3 > t2) << " " << (t3 < t2) << " " << (t3 >= t2) << " " << (t3 <= t2) << endl;
+    cout << (t2 == t3) << " " << (t2 != t3) << endl;
+}
