@@ -1,0 +1,181 @@
+#include <iostream>
+using namespace std;
+
+class Point
+{
+	int x;
+	int y;
+public:
+	Point()
+	{
+		x = 0;
+		y = 0;
+	}
+	Point(int x, int y)
+	{
+		this->x = x;
+		this->y = y;
+	}
+	void Print()const
+	{
+		cout << "X : " << x << " . Y : " << y << endl;
+	}
+	Point& operator++()
+	{
+		++this->x;
+		++this->y;
+		return *this;
+	}
+	Point& operator--()
+	{
+		--this->x;
+		--this->y;
+		return *this;
+	}
+	bool operator > (const Point& other)const
+	{
+		return (this->x * this->x + this->y * this->y) > (other.x * other.x + other.y * other.y);
+	}
+	bool operator < (const Point& other)const
+	{
+		return (this->x * this->x + this->y * this->y) < (other.x * other.x + other.y * other.y);
+	}
+	Point operator ! ()const
+	{
+		return Point(-this->x, -this->y);
+	}
+	int getX()const { return x; }
+	int getY()const { return y; }
+};
+
+class Vector
+{
+	Point* points;
+	int countPoint;
+public:
+	Vector()
+	{
+		points = nullptr;
+		countPoint = 0;
+	}
+	Vector(int countPoint)
+	{
+		if (countPoint > 0)
+		{
+			this->countPoint = countPoint;
+			points = new Point[countPoint];
+		}
+		else
+		{
+			this->countPoint = 0;
+			points = nullptr;
+		}
+	}
+	Vector(const Vector& other)
+	{
+		this->countPoint = other.countPoint;
+		if (other.points != nullptr && countPoint > 0)
+		{
+			this->points = new Point[countPoint];
+			for (int i = 0; i < countPoint; i++)
+				this->points[i] = other.points[i];
+		}
+		else
+		{
+			this->points = nullptr;
+			this->countPoint = 0;
+		}
+	}
+	Vector(Vector&& other)
+	{
+		this->points = other.points;
+		this->countPoint = other.countPoint;
+		other.points = nullptr;
+		other.countPoint = 0;
+	}
+	Vector& operator = (const Vector& other)
+	{
+		if (this == &other)
+			return *this;
+		if (points != nullptr)
+			delete[] points;
+		this->countPoint = other.countPoint;
+		if (other.points != nullptr && countPoint > 0)
+		{
+			this->points = new Point[countPoint];
+			for (int i = 0; i < countPoint; i++)
+				this->points[i] = other.points[i];
+		}
+		else
+		{
+			this->points = nullptr;
+			this->countPoint = 0;
+		}
+		return *this;
+	}
+	Vector& operator = (Vector&& other)
+	{
+		if (this == &other)
+			return *this;
+		if (points != nullptr)
+			delete[] points;
+		this->points = other.points;
+		this->countPoint = other.countPoint;
+		other.points = nullptr;
+		other.countPoint = 0;
+		return *this;
+	}
+	~Vector()
+	{
+		if (points != nullptr)
+			delete[] points;
+	}
+	void Add(Point point)
+	{
+		Point* temp = new Point[countPoint + 1];
+		for (int i = 0; i < countPoint; i++)
+			temp[i] = points[i];
+		temp[countPoint] = point;
+		if (points != nullptr)
+			delete[] points;
+		points = temp;
+		countPoint++;
+	}
+	void Print()const
+	{
+		cout << "Count points : " << countPoint << endl;
+		for (int i = 0; i < countPoint; i++)
+			points[i].Print();
+	}
+};
+
+int main()
+{
+	Point p1(3, 4);
+	Point p2(1, 1);
+	p1.Print();
+	++p1;
+	--p1;
+	p1.Print();
+
+	if (p1 > p2)
+		cout << "p1 > p2" << endl;
+	else
+		cout << "p1 < p2" << endl;
+
+	Point p3 = !p1;
+	p3.Print();
+
+	Vector v;
+	v.Add(p1);
+	v.Add(p2);
+	v.Print();
+
+	Vector copy(v);
+	copy.Print();
+
+	Vector newV = copy;
+	newV.Print();
+
+	v = copy = newV;
+}
