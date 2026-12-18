@@ -1,0 +1,71 @@
+#include <iostream>
+using namespace std;
+
+class Abonent
+{
+    string pib;
+    string homePhone;
+    string workPhone;
+    string mobilePhone;
+    string info;
+
+    static int count_abonents;
+public:
+    static int getCount()
+    {
+        return count_abonents;
+    }
+
+    Abonent()
+        : pib("no name"), homePhone("none"), workPhone("none"), mobilePhone("none"), info("none")
+    {
+        count_abonents++;
+    }
+
+    Abonent(string pib) : Abonent()
+    {
+        this->pib = pib;
+    }
+
+    Abonent(string pib, string mobilePhone) : Abonent(pib)
+    {
+        this->mobilePhone = mobilePhone;
+    }
+
+    Abonent(string pib, string homePhone, string workPhone, string mobilePhone, string info)
+        : Abonent(pib, mobilePhone)
+    {
+        this->homePhone = homePhone;
+        this->info = info;
+    }
+
+    void Print() const
+    {
+        cout << "PIB : " << pib << endl;
+        cout << "Home : " << homePhone << endl;
+        cout << "Work : " << workPhone << endl;
+        cout << "Mobile : " << mobilePhone << endl;
+        cout << "Info : " << info << endl << endl;
+    }
+};
+
+int Abonent::count_abonents = 0;
+
+int main()
+{
+    cout << "Count abonents : " << Abonent::getCount() << endl;
+
+    Abonent a1;
+    a1.Print();
+
+    Abonent a2("Oleg");
+    a2.Print();
+
+    Abonent a3("Ivan", "+380501112233");
+    a3.Print();
+
+    Abonent a4("Mukola", "0362223344", "0362556677", "+380679998877", "Colleague");
+    a4.Print();
+
+    cout << "Count abonents : " << Abonent::getCount() << endl;
+}
