@@ -1,0 +1,93 @@
+#include <iostream>
+using namespace std;
+
+class Airplane
+{
+    string model;
+    string type;
+    int passengers;
+    int maxPassengers;
+public:
+    Airplane()
+    {
+        model = "no model";
+        type = "no type";
+        passengers = 0;
+        maxPassengers = 0;
+    }
+    Airplane(string model, string type, int passengers, int maxPassengers)
+    {
+        this->model = model;
+        this->type = type;
+        this->maxPassengers = maxPassengers;
+        if (passengers > maxPassengers)
+            this->passengers = maxPassengers;
+        else if (passengers < 0)
+            this->passengers = 0;
+        else
+            this->passengers = passengers;
+    }
+    void Print()const
+    {
+        cout << "Model : " << model << endl;
+        cout << "Type : " << type << endl;
+        cout << "Passengers : " << passengers << endl;
+        cout << "Max passengers : " << maxPassengers << endl;
+    }
+    Airplane operator++()
+    {
+        if (this->passengers < this->maxPassengers)
+            ++this->passengers;
+        return *this;
+    }
+    Airplane operator--()
+    {
+        if (this->passengers > 0)
+            --this->passengers;
+        return *this;
+    }
+    void operator()(int count)
+    {
+        if (this->passengers + count <= this->maxPassengers)
+            this->passengers += count;
+        else
+            this->passengers = this->maxPassengers;
+    }
+    friend bool operator == (const Airplane& left, const Airplane& right);
+    friend bool operator > (const Airplane& left, const Airplane& right);
+};
+
+bool operator == (const Airplane& left, const Airplane& right)
+{
+    return (left.type == right.type);
+}
+bool operator > (const Airplane& left, const Airplane& right)
+{
+    return (left.maxPassengers > right.maxPassengers);
+}
+
+int main()
+{
+    Airplane a1("Boeing 737", "Passenger", 150, 180);
+    Airplane a2("Airbus A320", "Passenger", 175, 180);
+    Airplane a3("An-124", "Cargo", 5, 20);
+
+    a1.Print();
+    ++a1;
+    a1.Print();
+    --a1;
+    a1.Print();
+
+    a1(15);
+    a1.Print();
+
+    if (a1 == a2)
+        cout << "a1 == a2" << endl;
+    else
+        cout << "a1 != a2" << endl;
+
+    if (a1 > a3)
+        cout << "a1 > a3" << endl;
+    else
+        cout << "a1 <= a3" << endl;
+}
