@@ -1,0 +1,113 @@
+#include <iostream>
+using namespace std;
+
+struct Coord
+{
+	int x;
+	int y;
+	void PrintCoord()
+	{
+		cout << "Coord : " << x << " / " << y << endl;
+	}
+};
+
+class Rectangle
+{
+	int width;
+	int height;
+	char symbol;
+	Coord pos;
+public:
+	Rectangle()
+	{
+		cout << "Default constructor" << endl;
+		width = 5;
+		height = 3;
+		symbol = '#';
+		pos = { 0, 0 };
+	}
+	Rectangle(int size)
+	{
+		cout << "Parametrized constructor" << endl;
+		if (size > 0)
+		{
+			width = size;
+			height = size;
+		}
+		else
+		{
+			width = 1;
+			height = 1;
+		}
+		symbol = '#';
+		pos = { 0, 0 };
+	}
+	Rectangle(int width, int height)
+	{
+		cout << "Parametrized constructor" << endl;
+		if (width > 0)
+			this->width = width;
+		else
+			this->width = 1;
+
+		if (height > 0)
+			this->height = height;
+		else
+			this->height = 1;
+
+		symbol = '#';
+		pos = { 0, 0 };
+	}
+	void Print();
+	void Resize(int dHeight, int dWidth);
+	void Move(int dx, int dy);
+	~Rectangle()
+	{
+		cout << "Destructor" << endl;
+	}
+};
+
+int main()
+{
+	Rectangle r1;
+	r1.Print();
+
+	Rectangle r2(4);
+	r2.Move(2, 1);
+	r2.Print();
+
+	Rectangle r3(7, 3);
+	r3.Resize(-1, 2);
+	r3.Move(4, 0);
+	r3.Print();
+}
+
+void Rectangle::Print()
+{
+	for (int i = 0; i < pos.y; i++)
+		cout << endl;
+	for (int i = 0; i < height; i++)
+	{
+		for (int j = 0; j < pos.x; j++)
+			cout << " ";
+		for (int j = 0; j < width; j++)
+			cout << symbol;
+		cout << endl;
+	}
+}
+
+void Rectangle::Resize(int dHeight, int dWidth)
+{
+	if (height + dHeight > 0)
+		height += dHeight;
+	if (width + dWidth > 0)
+		width += dWidth;
+}
+
+void Rectangle::Move(int dx, int dy)
+{
+	if (pos.x + dx >= 0)
+		pos.x += dx;
+	if (pos.y + dy >= 0)
+		pos.y += dy;
+}
