@@ -1,0 +1,123 @@
+#include <iostream>
+#include <fstream>
+using namespace std;
+
+class Student
+{
+private:
+    string name;
+    string birthDate;
+    string phone;
+    string city;
+    string country;
+    string collegeName;
+    string collegeCity;
+    string collegeCountry;
+    string group;
+public:
+    void setName(string name) { this->name = name; }
+    void setBirthDate(string birthDate) { this->birthDate = birthDate; }
+    void setPhone(string phone) { this->phone = phone; }
+    void setCity(string city) { this->city = city; }
+    void setCountry(string country) { this->country = country; }
+    void setCollegeName(string collegeName) { this->collegeName = collegeName; }
+    void setCollegeCity(string collegeCity) { this->collegeCity = collegeCity; }
+    void setCollegeCountry(string collegeCountry) { this->collegeCountry = collegeCountry; }
+    void setGroup(string group) { this->group = group; }
+
+    string getName() { return name; }
+    string getBirthDate() { return birthDate; }
+    string getPhone() { return phone; }
+    string getCity() { return city; }
+    string getCountry() { return country; }
+    string getCollegeName() { return collegeName; }
+    string getCollegeCity() { return collegeCity; }
+    string getCollegeCountry() { return collegeCountry; }
+    string getGroup() { return group; }
+
+    void Init()
+    {
+        cout << "Enter name : "; cin >> name;
+        cout << "Enter birth date : "; cin >> birthDate;
+        cout << "Enter phone : "; cin >> phone;
+        cout << "Enter city : "; cin >> city;
+        cout << "Enter country : "; cin >> country;
+        cout << "Enter college name : "; cin >> collegeName;
+        cout << "Enter college city : "; cin >> collegeCity;
+        cout << "Enter college country : "; cin >> collegeCountry;
+        cout << "Enter group : "; cin >> group;
+    }
+
+    void Print()
+    {
+        cout << "Name : " << name << endl;
+        cout << "Birth date : " << birthDate << endl;
+        cout << "Phone : " << phone << endl;
+        cout << "City : " << city << endl;
+        cout << "Country : " << country << endl;
+        cout << "College name : " << collegeName << endl;
+        cout << "College city : " << collegeCity << endl;
+        cout << "College country : " << collegeCountry << endl;
+        cout << "Group : " << group << endl;
+    }
+};
+
+class Point
+{
+private:
+    int x;
+    int y;
+    int z;
+public:
+    void setX(int x) { this->x = x; }
+    void setY(int y) { this->y = y; }
+    void setZ(int z) { this->z = z; }
+
+    int getX() { return x; }
+    int getY() { return y; }
+    int getZ() { return z; }
+
+    void Init()
+    {
+        cout << "Enter x : "; cin >> x;
+        cout << "Enter y : "; cin >> y;
+        cout << "Enter z : "; cin >> z;
+    }
+
+    void Print()
+    {
+        cout << "X : " << x << " Y : " << y << " Z : " << z << endl;
+    }
+
+    void Save(string filename)
+    {
+        ofstream out(filename);
+        out << x << " " << y << " " << z;
+        out.close();
+    }
+
+    void Load(string filename)
+    {
+        ifstream in(filename);
+        in >> x >> y >> z;
+        in.close();
+    }
+};
+
+int main()
+{
+    Student st;
+    st.Init();
+    st.Print();
+
+    Point p;
+    p.Init();
+    p.Print();
+    p.Save("point.txt");
+
+    Point p2;
+    p2.Load("point.txt");
+    p2.Print();
+}
+
+
