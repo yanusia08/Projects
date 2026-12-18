@@ -1,0 +1,292 @@
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <string>
+using namespace std;
+
+struct Time
+{
+	short h;
+	short m;
+	short s;
+
+	void Print()const
+	{
+		if (h < 10) cout << "0";
+		cout << h << ":";
+		if (m < 10) cout << "0";
+		cout << m << ":";
+		if (s < 10) cout << "0";
+		cout << s;
+	}
+
+	bool operator < (const Time& other)const
+	{
+		if (h != other.h) return h < other.h;
+		if (m != other.m) return m < other.m;
+		return s < other.s;
+	}
+};
+
+class Train
+{
+private:
+	int number;
+	Time departureTime;
+	string destination;
+
+public:
+	Train()
+	{
+		number = 0;
+		departureTime = { 0, 0, 0 };
+		destination = "";
+	}
+
+	Train(int number, Time departureTime, string destination)
+	{
+		this->number = number;
+		this->departureTime = departureTime;
+		this->destination = destination;
+	}
+
+	int getNumber()const { return number; }
+	Time getDepartureTime()const { return departureTime; }
+	string getDestination()const { return destination; }
+
+	void setDepartureTime(Time departureTime)
+	{
+		this->departureTime = departureTime;
+	}
+
+	bool operator < (const Train& other)const
+	{
+		return this->departureTime < other.departureTime;
+	}
+
+	void Print()const
+	{
+		cout << "Train #" << number << " | Time: ";
+		departureTime.Print();
+		cout << " | Destination: " << destination << endl;
+	}
+
+	friend ostream& operator << (ostream& os, const Train& t)
+	{
+		os << t.number << " "
+		   << t.departureTime.h << " "
+		   << t.departureTime.m << " "
+		   << t.departureTime.s << " "
+		   << t.destination << endl;
+		return os;
+	}
+
+	friend istream& operator >> (istream& is, Train& t)
+	{
+		is >> t.number
+		   >> t.departureTime.h
+		   >> t.departureTime.m
+		   >> t.departureTime.s;
+		getline(is >> ws, t.destination);
+		return is;
+	}
+};
+
+class Railway
+{
+	vector<Train> trains;
+
+public:
+	void AddTrain(const Train& t)
+	{
+		trains.push_back(t);
+	}
+
+	void PrintAll()const
+	{
+		if (trains.empty())
+		{
+			cout << "List is empty" << endl;
+			return;
+		}
+		for (size_t i = 0; i < trains.size(); i++)
+		{
+			trains[i].Print();
+		}
+	}
+
+	void PrintByNumber(int number)const
+	{
+		for (size_t i = 0; i < trains.size(); i++)
+		{
+			if (trains[i].getNumber() == number)
+			{
+				trains[i].Print();
+				return;
+			}
+		}
+		cout << "Train not found" << endl;
+	}
+
+	void EditTimeByNumber(int number, Time newTime)
+	{
+		for (size_t i = 0; i < trains.size(); i++)
+		{
+			if (trains[i].getNumber() == number)
+			{
+				trains[i].setDepartureTime(newTime);
+				cout << "Time updated" << endl;
+				return;
+			}
+		}
+		cout << "Train not found" << endl;
+	}
+
+	void SortByTime()
+	{
+		for (size_t i = 0; i < trains.size(); i++)
+		{
+			for (size_t j = 0; j < trains.size() - 1 - i; j++)
+			{
+				if (trains[j + 1] < trains[j])
+				{
+					Train temp = trains[j];
+					trains[j] = trains[j + 1];
+					trains[j + 1] = temp;
+				}
+			}
+		}
+	}
+
+	void PrintByDestination(const string& destination)const
+	{
+		bool found = false;
+		for (size_t i = 0; i < trains.size(); i++)
+		{
+			if (trains[i].getDestination() == destination)
+			{
+				trains[i].Print();
+				found = true;
+			}
+		}
+		if (!found)
+		{
+			cout << "No trains to this destination" << endl;
+		}
+	}
+
+	void SaveToFile(const string& filename)const
+	{
+		ofstream out(filename);
+		if (!out.is_open())
+		{
+			cout << "File open error" << endl;
+			return;
+		}
+		out << trains.size() << endl;
+		for (size_t i = 0; i < trains.size(); i++)
+		{
+			out << trains[i];
+		}
+		out.close();
+		cout << "Saved to file" << endl;
+	}
+
+	void LoadFromFile(const string& filename)
+	{
+		ifstream in(filename);
+		if (!in.is_open())
+		{
+			cout << "File open error" << endl;
+			return;
+		}
+		size_t count = 0;
+		in >> count;
+		trains.clear();
+		for (size_t i = 0; i < count; i++)
+		{
+			Train t;
+			in >> t;
+			if (in)
+				trains.push_back(t);
+		}
+		in.close();
+		cout << "Loaded from file" << endl;
+	}
+};
+
+int main()
+{
+	Railway rw;
+	string filename = "trains.txt";
+	int choice = 0;
+
+	do
+	{
+		cout << "1. Add train" << endl;
+		cout << "2. Print all trains" << endl;
+		cout << "3. Find train by number" << endl;
+		cout << "4. Edit departure time" << endl;
+		cout << "5. Sort by departure time" << endl;
+		cout << "6. Show by destination" << endl;
+		cout << "7. Save to file" << endl;
+		cout << "8. Load from file" << endl;
+		cout << "0. Exit" << endl;
+		cin >> choice;
+
+		if (choice == 1)
+		{
+			int num;
+			Time tm;
+			string dest;
+			cout << "Number: ";
+			cin >> num;
+			cout << "Time (h m s): ";
+			cin >> tm.h >> tm.m >> tm.s;
+			cout << "Destination: ";
+			getline(cin >> ws, dest);
+			rw.AddTrain(Train(num, tm, dest));
+		}
+		else if (choice == 2)
+		{
+			rw.PrintAll();
+		}
+		else if (choice == 3)
+		{
+			int num;
+			cout << "Number: ";
+			cin >> num;
+			rw.PrintByNumber(num);
+		}
+		else if (choice == 4)
+		{
+			int num;
+			Time tm;
+			cout << "Number: ";
+			cin >> num;
+			cout << "New time (h m s): ";
+			cin >> tm.h >> tm.m >> tm.s;
+			rw.EditTimeByNumber(num, tm);
+		}
+		else if (choice == 5)
+		{
+			rw.SortByTime();
+			rw.PrintAll();
+		}
+		else if (choice == 6)
+		{
+			string dest;
+			cout << "Destination: ";
+			getline(cin >> ws, dest);
+			rw.PrintByDestination(dest);
+		}
+		else if (choice == 7)
+		{
+			rw.SaveToFile(filename);
+		}
+		else if (choice == 8)
+		{
+			rw.LoadFromFile(filename);
+		}
+	} while (choice != 0);
+}
